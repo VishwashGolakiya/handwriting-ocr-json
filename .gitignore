@@ -1,9 +1,38 @@
+# Local Python environments and caches
 .venv/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Source images, archives, and generated OCR results
+data/
+datasets/
+dataset-*/
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.webp
+*-grid.json
 output/
 gui-output/
-dataset-1/
-dataset-2/
-dataset-1.zip
-dataset-2.zip
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
