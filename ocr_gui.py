@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import queue
 import subprocess
@@ -350,9 +351,27 @@ class OCRApp:
                 self.canvas.tag_lower(background, label_id)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", type=Path, help="Open a source image on startup")
+    parser.add_argument("--json", type=Path, help="Load existing OCR JSON for --image")
+    parser.add_argument("--output-dir", type=Path, help="Default folder for new GUI results")
+    parser.add_argument("--preset", choices=("accurate", "fast"), default="accurate")
+    args = parser.parse_args(argv)
+    if args.json and not args.image:
+        parser.error("--json requires --image")
+    for label, path in (("--image", args.image), ("--json", args.json)):
+        if path is not None and not path.is_file():
+            parser.error(f"{label} must be an existing file: {path}")
     root = tk.Tk()
-    OCRApp(root)
+    app = OCRApp(root)
+    app.preset_var.set(args.preset)
+    if args.output_dir:
+        app.output_var.set(str(args.output_dir))
+    if args.image:
+        app.load_image(args.image)
+    if args.json:
+        app.load_json(args.json)
     root.mainloop()
 
 

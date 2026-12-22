@@ -12,9 +12,47 @@ Once the packages and model are installed, inference can run offline. The
 separate desktop viewer can search recognized text and save an image labeled
 with each result.
 
+## Project layout
+
+```text
+DataEntry-Parsing-Automation/
+  ocr_table.py       Command-line OCR tool
+  ocr_gui.py         Desktop viewer, search, and labeled image export
+  audit_outputs.py   Optional batch JSON and rectangle check
+  requirements.txt   Python dependencies
+  README.md          Setup and usage
+  dataset-1/         Supplied labeled examples
+  dataset-2/         Supplied images to process
+  dataset-1.zip      Original sample archive
+  dataset-2.zip      Original image archive
+  output/            Completed dataset-2 JSON and overlays
+  gui-output/        Results saved from the desktop viewer
+  .venv/             Installed local Python environment
+  .git/              Local commits and the pre-GUI restore tag
+```
+
+The ZIPs are retained as the original copies of the supplied data. The
+extracted folders are available for direct processing. `gui-output/` appears
+when the desktop viewer saves results. Git tracks source and documentation;
+datasets, model environments, and generated results stay local and are ignored.
+
+## Open the viewer with an existing result
+
+From PowerShell on this workstation:
+
+```powershell
+cd "D:\Parsing Images\DataEntry-Parsing-Automation"
+.\.venv\Scripts\python.exe -B .\ocr_gui.py --image .\dataset-2\Data-001.jpeg --json .\output\Data-001-grid.json
+```
+
+This opens a completed image and its JSON so you can inspect labels and try
+the text search immediately. Click **Run OCR** to process a selected image
+again, or **Open image** to choose a different one.
+
 ## Setup on Windows
 
-Use Python 3.9 or newer, then from this directory:
+The `.venv` in this workspace is already installed. For a fresh setup, use
+Python 3.9 or newer, then from this directory:
 
 ```powershell
 py -3.9 -m venv .venv
@@ -51,6 +89,11 @@ to separate directories above so their results do not overwrite each other.
 Use `--fill-missing` to enable the second pass in fast mode, or
 `--no-fill-missing` to skip it in accurate mode.
 
+| Preset | Detection model | Recognition model | Missed-cell pass |
+| --- | --- | --- | --- |
+| `accurate` | `PP-OCRv6_medium_det` | `PP-OCRv6_medium_rec` | On |
+| `fast` | `PP-OCRv5_mobile_det` | `en_PP-OCRv5_mobile_rec` | Off |
+
 ## Run on a folder or ZIP
 
 ```powershell
@@ -71,7 +114,7 @@ weights already downloaded to local folders.
 ## Desktop viewer
 
 ```powershell
-.\.venv\Scripts\python.exe .\ocr_gui.py
+.\.venv\Scripts\python.exe -B .\ocr_gui.py
 ```
 
 Open an image, choose `accurate` or `fast`, and click **Run OCR**. The viewer
@@ -81,6 +124,10 @@ it. The viewer saves the JSON and a `-labeled.png` image under
 `gui-output\accurate` or `gui-output\fast` by default. **Open JSON** can load
 an existing result for the selected image, and **Save labeled image** exports
 another copy. The GUI uses the same `ocr_table.py` processing code.
+Use `--image path\to\photo.jpg --json path\to\photo-grid.json` to open an
+existing result at startup. `--preset fast` selects fast mode on startup;
+`--output-dir path\to\folder` changes the default save location. The viewer
+requires one source image at a time; use the command-line tool for batches.
 
 Example cell:
 
@@ -130,6 +177,12 @@ Data-060 and Data-096.
 ## Restore point
 
 The local Git tag `pre-gui-fast-mode` marks the working CLI before the GUI
-and fast preset were added. To inspect that version, run
-`git switch --detach pre-gui-fast-mode`; run `git switch main` to return.
-Dataset images and generated outputs are excluded from Git.
+and fast preset were added. To work from that saved version while preserving
+the current version on `main`:
+
+```powershell
+git switch -c restored-cli pre-gui-fast-mode
+git switch main
+```
+
+The repository is local; no dataset images or generated outputs were uploaded.
