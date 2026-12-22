@@ -16,6 +16,10 @@ import numpy as np
 
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+MODEL_PRESETS = {
+    "accurate": ("PP-OCRv6_medium_det", "PP-OCRv6_medium_rec"),
+    "fast": ("PP-OCRv5_mobile_det", "en_PP-OCRv5_mobile_rec"),
+}
 
 
 @dataclass(frozen=True)
@@ -455,14 +459,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("input", type=Path, help="Image, directory of images, or local ZIP archive")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--device", default="cpu", help="Paddle device, for example cpu or gpu:0")
-    parser.add_argument("--det-model", default="PP-OCRv6_medium_det", help="Local text detection model")
-    parser.add_argument("--model", default="PP-OCRv6_medium_rec", help="Local text recognition model")
+    parser.add_argument("--preset", choices=MODEL_PRESETS, default="accurate",
+                        help="accurate uses medium models; fast uses smaller mobile models")
+    parser.add_argument("--det-model", help="Override the preset's text detection model")
+    parser.add_argument("--model", help="Override the preset's text recognition model")
     parser.add_argument("--rec-batch-size", type=int, default=16, help="Number of detected text lines recognized per batch")
     parser.add_argument("--det-model-dir", type=Path, help="Pre-downloaded text detection model directory")
     parser.add_argument("--rec-model-dir", type=Path, help="Pre-downloaded text recognition model directory")
     parser.add_argument("--min-score", type=float, default=0.25)
     parser.add_argument("--overlay", action="store_true", help="Save box previews next to JSON files")
-    parser.add_argument("--no-fill-missing", action="store_true", help="Skip recognition of missed table cells")
+    fill_group = parser.add_mutually_exclusive_group()
+    fill_group.add_argument("--fill-missing", action="store_true",
+                            help="Run a second pass on missed table cells (default for accurate)")
+    fill_group.add_argument("--no-fill-missing", action="store_true",
+                            help="Skip the second pass (default for fast)")
     parser.add_argument("--resume", action="store_true", help="Reuse valid output JSON already present")
     args = parser.parse_args(argv)
     if not args.input.exists():
@@ -474,6 +484,10 @@ def main(argv: list[str] | None = None) -> int:
     for label, path in (("--det-model-dir", args.det_model_dir), ("--rec-model-dir", args.rec_model_dir)):
         if path is not None and not path.is_dir():
             parser.error(f"{label} must be an existing directory: {path}")
+    preset_detector, preset_recognizer = MODEL_PRESETS[args.preset]
+    detector_name = args.det_model or preset_detector
+    recognizer_name = args.model or preset_recognizer
+    use_fill_missing = args.fill_missing or (args.preset == "accurate" and not args.no_fill_missing)
 
     try:
         from paddleocr import PaddleOCR
@@ -484,18 +498,18 @@ def main(argv: list[str] | None = None) -> int:
         use_doc_orientation_classify=False,
         use_doc_unwarping=False,
         use_textline_orientation=False,
-        text_detection_model_name=args.det_model,
-        text_recognition_model_name=args.model,
+        text_detection_model_name=detector_name,
+        text_recognition_model_name=recognizer_name,
         text_recognition_batch_size=args.rec_batch_size,
         text_detection_model_dir=str(args.det_model_dir) if args.det_model_dir else None,
         text_recognition_model_dir=str(args.rec_model_dir) if args.rec_model_dir else None,
         device=args.device,
     )
     recognizer = None
-    if not args.no_fill_missing:
+    if use_fill_missing:
         from paddleocr import TextRecognition
         recognizer = TextRecognition(
-            model_name=args.model,
+            model_name=recognizer_name,
             model_dir=str(args.rec_model_dir) if args.rec_model_dir else None,
             device=args.device,
         )

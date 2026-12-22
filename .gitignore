@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 output/
+gui-output/
+smoke-output/
 pilot*/
 mobile-pilot*/
 refined/
