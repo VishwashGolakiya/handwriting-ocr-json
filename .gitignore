@@ -1,0 +1,13 @@
+.venv/
+.venv-gpu/
+__pycache__/
+*.pyc
+output/
+pilot*/
+mobile-pilot*/
+refined/
+*-overlay.png
+dataset-1/
+dataset-2/
+dataset-1.zip
+dataset-2.zip
