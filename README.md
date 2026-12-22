@@ -14,6 +14,8 @@ but images are not sent to an OCR service.
 | `ocr_table.py` | Generate JSON and optional rectangle overlays. |
 | `ocr_gui.py` | View an image, run OCR, search text, and save a labeled PNG. |
 | `audit_outputs.py` | Check a batch for missing JSON and invalid rectangles. |
+| `benchmark.py` | Compare two result folders with labeled text and rectangles. |
+| `BENCHMARK.md` | Measured accuracy and runtime for the two presets. |
 | `requirements.txt` | Python package versions used by the project. |
 
 Images, ZIP archives, model weights, virtual environments, and generated
@@ -80,6 +82,9 @@ for all options.
 
 `--fill-missing` enables the extra pass in fast mode. `--no-fill-missing`
 disables it in accurate mode.
+
+The [benchmark report](BENCHMARK.md) compares both presets on five labeled
+images. It includes the scoring method and commands for repeating the test.
 
 ## Run the GUI
 
