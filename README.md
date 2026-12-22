@@ -81,13 +81,16 @@ for all options.
 `--fill-missing` enables the extra pass in fast mode. `--no-fill-missing`
 disables it in accurate mode.
 
-## Use the desktop viewer
+## Run the GUI
+
+After installation, open PowerShell in the project folder and run:
 
 ```powershell
 .\.venv\Scripts\python.exe -B .\ocr_gui.py
 ```
 
-Click **Open image**, choose a model, and click **Run OCR**. The viewer lists
+This opens the desktop window. Click **Open image**, choose `accurate` or
+`fast`, and click **Run OCR**. The viewer lists
 recognized text beside the image. Search the list to highlight matching
 rectangles, or select a result to scroll to its location.
 
