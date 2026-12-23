@@ -109,7 +109,6 @@ Neither run used `--resume` or generated overlays.
 | Missing files or invalid rectangles | 0 | 0 |
 | Cells containing recognized text | 7,876 | 7,460 |
 | Images flagged by the layout audit | 18 | 9 |
-| Verified text accuracy | **Unavailable: no reference labels** | **Unavailable: no reference labels** |
 
 Fast completed the batch **10.5 times faster**. Accurate produced 416 more
 nonempty text cells. More cells do not necessarily mean more correct text: an
